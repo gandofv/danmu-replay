@@ -1,0 +1,28 @@
+name: Replay Regression
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python replay.py suite --report reports/replay.json --html reports/replay.html
+      - uses: actions/upload-artifact@v5
+        with:
+          name: danmu-replay-regression
+          path: reports/
